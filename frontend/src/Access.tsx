@@ -30,9 +30,6 @@ const slides = [
 export function Login() {
   const go = useNavigate();
   const [slide, set] = useState(0);
-  const [playing, play] = useState(
-    !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
   const [busy, wait] = useState(false);
   const [error, report] = useState("");
   const { register, handleSubmit } = useForm<{
@@ -40,10 +37,10 @@ export function Login() {
     password: string;
   }>();
   useEffect(() => {
-    if (!playing) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => set((i) => (i + 1) % slides.length), 7200);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, []);
   async function enter(data?: { username: string; password: string }) {
     wait(true);
     report("");
@@ -84,15 +81,6 @@ export function Login() {
               </button>
             ))}
           </fieldset>
-          <button
-            className="carouselPlayback"
-            type="button"
-            onClick={() => play(!playing)}
-          >
-            {playing
-              ? tr("Pause images", "Pausar imágenes")
-              : tr("Play images", "Reproducir imágenes")}
-          </button>
         </div>
       </div>
       <div className="accessPanel">

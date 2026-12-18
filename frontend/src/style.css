@@ -863,14 +863,7 @@ body {
   white-space: nowrap;
   padding-inline: 18px 48px;
 }
-.announcementPlayback,
-.carouselPlayback {
-  background: transparent;
-  padding: 5px 10px;
-  font-size: 12px;
-  text-decoration: underline;
-}
-.announcement[data-paused="true"] .announcementTrack {
+.announcement:hover .announcementTrack {
   animation-play-state: paused;
 }
 @keyframes announcement-scroll {
@@ -895,11 +888,6 @@ body {
   width: 24px;
   background: white;
 }
-.carouselPlayback {
-  align-self: center;
-  display: flex;
-  margin-inline: auto;
-}
 .showcase > img {
   animation: image-enter 350ms ease-out;
 }
@@ -922,8 +910,7 @@ body {
     font-size: 11px;
     padding-inline: 8px;
   }
-  .announcementTrack span:not(:first-child),
-  .announcementPlayback {
+  .announcementTrack span:not(:first-child) {
     display: none;
   }
 }

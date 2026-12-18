@@ -906,13 +906,12 @@ function App() {
   );
 }
 function Announcement() {
-  const [paused, setPaused] = useState(false);
   const message = tr(
     "Personal project — Non-commercial demo — Simulated events and services",
     "Proyecto personal — Demo sin fines comerciales — Eventos y servicios simulados",
   );
   return (
-    <div className="announcement" data-paused={paused}>
+    <div className="announcement">
       <div className="announcementWindow">
         <span className="sr-only">{message}</span>
         <div className="announcementTrack" aria-hidden="true">
@@ -921,15 +920,6 @@ function Announcement() {
           ))}
         </div>
       </div>
-      <button
-        className="announcementPlayback"
-        type="button"
-        onClick={() => setPaused(!paused)}
-      >
-        {paused
-          ? tr("Resume notice", "Reanudar aviso")
-          : tr("Pause notice", "Pausar aviso")}
-      </button>
     </div>
   );
 }
