@@ -1,0 +1,43 @@
+name: Verify NeivoFlow
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: dotnet restore
+      - run: dotnet build --no-restore
+      - run: dotnet test --no-build --collect:"XPlat Code Coverage"
+      - run: python3 tests/coverage_gate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: tests/**/coverage.cobertura.xml
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 init-local.py
+          docker compose up --build -d
+          python3 tests/flow.py
+          python3 tests/advanced.py
+          python3 tests/processing.py
+          python3 tests/recovery.py
+      - working-directory: frontend
+        run: |
+          export ADMIN_PASSWORD="$(sed -n 's/^ADMIN_PASSWORD=//p' ../.env)"
+          npm test
+      - if: always()
+        run: if test -f .env; then docker compose down; fi

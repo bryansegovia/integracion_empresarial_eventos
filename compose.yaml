@@ -1,0 +1,84 @@
+name: neivoflow
+x-env: &env
+  DB: Host=postgres;Database=flow;Username=flow;Password=${DB_PASSWORD:?}
+  MQ_PASSWORD: ${MQ_PASSWORD:?}
+  Simulator: http://simulator:8080
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+x-service: &base
+  image: neivoflow-local
+  restart: unless-stopped
+  environment: *env
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+services:
+  frontend:
+    build: frontend
+    restart: unless-stopped
+    ports: ["127.0.0.1:5173:8080"]
+    depends_on:
+      api: {condition: service_healthy}
+  postgres:
+    restart: unless-stopped
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: flow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","flow"]
+      interval: 3s
+      retries: 20
+  rabbitmq:
+    restart: unless-stopped
+    image: rabbitmq:4-management
+    hostname: broker
+    environment:
+      RABBITMQ_DEFAULT_USER: flow
+      RABBITMQ_DEFAULT_PASS: ${MQ_PASSWORD:?}
+    volumes: [mq:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 10s
+  migrate:
+    image: neivoflow-local
+    build: .
+    environment: *env
+    command: Api/NeivoFlow.Api.dll migrate
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *base
+    command: Api/NeivoFlow.Api.dll
+    healthcheck:
+      test: ["CMD","dotnet","Api/NeivoFlow.Api.dll","probe"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    environment:
+      <<: *env
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?}
+      GENERATOR_HASH: ${GENERATOR_HASH:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      API_HASH: ${API_HASH:?}
+      Sandbox: "true"
+      TrustedGateway: "true"
+    ports: ["127.0.0.1:5181:8080"]
+  worker:
+    <<: *base
+    command: Worker/NeivoFlow.Worker.dll
+  outbox-publisher:
+    <<: *base
+    command: OutboxPublisher/NeivoFlow.OutboxPublisher.dll
+  simulator:
+    <<: *base
+    command: Simulator/NeivoFlow.Simulator.dll
+    environment:
+      DB: Host=postgres;Database=flow;Username=flow;Password=${DB_PASSWORD:?}
+      GENERATOR_KEY: ${GENERATOR_KEY:?}
+volumes:
+  pg:
+  mq:

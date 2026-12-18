@@ -1,0 +1,11 @@
+<Solution>
+<Project Path="src/NeivoFlow.Domain/NeivoFlow.Domain.csproj"/>
+<Project Path="src/NeivoFlow.Contracts/NeivoFlow.Contracts.csproj"/>
+<Project Path="src/NeivoFlow.Application/NeivoFlow.Application.csproj"/>
+<Project Path="src/NeivoFlow.Infrastructure/NeivoFlow.Infrastructure.csproj"/>
+<Project Path="src/NeivoFlow.Api/NeivoFlow.Api.csproj"/>
+<Project Path="src/NeivoFlow.Worker/NeivoFlow.Worker.csproj"/>
+<Project Path="src/NeivoFlow.OutboxPublisher/NeivoFlow.OutboxPublisher.csproj"/>
+<Project Path="src/NeivoFlow.Simulator/NeivoFlow.Simulator.csproj"/>
+<Project Path="tests/NeivoFlow.Tests/NeivoFlow.Tests.csproj"/>
+</Solution>

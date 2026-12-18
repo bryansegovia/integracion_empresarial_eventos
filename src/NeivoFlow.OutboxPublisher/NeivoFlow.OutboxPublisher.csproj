@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+<ItemGroup>
+<ProjectReference Include="../../src/NeivoFlow.Infrastructure/NeivoFlow.Infrastructure.csproj"/>
+<ProjectReference Include="../../src/NeivoFlow.Application/NeivoFlow.Application.csproj"/>
+</ItemGroup></Project>
