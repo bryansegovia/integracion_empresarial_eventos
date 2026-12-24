@@ -8,20 +8,6 @@ body {
   --accent: #0c4597;
   --edge: #bcc6d1;
 }
-.app {
-  --side: 220px;
-}
-aside {
-  background: white;
-  position: fixed;
-  inset: 0 auto 0 0;
-  padding: 22px 14px;
-  width: var(--side);
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid var(--edge);
-  z-index: 3;
-}
 .brand,
 h1 {
   font-size: 26px;
@@ -133,7 +119,6 @@ nav a.active {
   color: #a72a40;
 }
 main {
-  margin-left: var(--side);
   padding: 24px 30px 40px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -284,17 +269,6 @@ select:focus {
   background: #f0f6ff;
   outline: none;
 }
-@media (min-width: 761px) {
-  .toggle {
-    --side: 76px;
-  }
-  .toggle aside span {
-    display: none;
-  }
-  .toggle nav a {
-    justify-content: center;
-  }
-}
 @media (max-width: 1100px) {
   .charts {
     grid-template-columns: minmax(0, 1fr);
@@ -304,14 +278,6 @@ select:focus {
   }
 }
 @media (max-width: 760px) {
-  aside {
-    display: none;
-    top: calc(54px + var(--announcement-height));
-    box-shadow: 4px 10px 20px #15173315;
-  }
-  .toggle aside {
-    display: flex;
-  }
   main {
     margin: 0;
     padding: 14px;
@@ -483,10 +449,6 @@ select:focus {
 .hamburger:hover {
   background: #155daf;
 }
-aside {
-  top: calc(54px + var(--announcement-height));
-  padding: 16px 10px;
-}
 
 main {
   padding-top: calc(70px + var(--announcement-height));
@@ -517,15 +479,6 @@ main {
   font-size: 13px;
   border-top: 1px solid #d9e1ea;
   padding-top: 12px;
-}
-@media (min-width: 761px) {
-  .toggle .timer {
-    font-size: 12px;
-    overflow-wrap: anywhere;
-  }
-  .toggle .timer small {
-    display: none;
-  }
 }
 @media (max-width: 1040px) {
   .kpis {
@@ -759,22 +712,7 @@ tbody tr:focus-within {
   line-height: 1.55;
   color: #243b55;
 }
-.kpis a:hover {
-  border-color: var(--accent);
-  text-decoration: none;
-  background: #f7fbff;
-}
-.kpis a:hover strong {
-  text-decoration: underline;
-}
-main:has(.guide[data-step="0"]) .kpis a,
-main:has(.guide[data-step="1"]) .stats [data-stat="Completed"],
-main:has(.guide[data-step="2"]) .stats [data-stat="Duplicates"],
-main:has(.guide[data-step="3"]) #event-filter,
-main:has(.guide[data-step="4"]) tbody tr {
-  background: #ebf4ff;
-  border-color: var(--accent);
-}
+
 @media (max-width: 1250px) {
   .trend {
     right: 6px;
@@ -913,4 +851,266 @@ body {
   .announcementTrack span:not(:first-child) {
     display: none;
   }
+}
+
+/* Console layout */
+.app .topbar {
+  position: sticky;
+  top: var(--announcement-height);
+  inset-inline: 0;
+  height: auto;
+  min-height: 54px;
+  gap: 10px;
+  padding: 7px clamp(12px, 2.5vw, 38px);
+}
+.app .brandLogo {
+  width: clamp(96px, 10vw, 146px);
+}
+.app .hamburger {
+  display: none;
+}
+.app .topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: visible;
+}
+
+.app .topbar .logout {
+  color: #a72a40;
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+.app .topbar .logout span {
+  color: inherit;
+  padding: 0;
+  border: 0;
+}
+.app .topbar :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.app main {
+  margin: 0;
+  padding: 14px clamp(14px, 2.5vw, 38px) 30px;
+  gap: 14px;
+}
+.app main > header {
+  position: static;
+}
+.app .timer {
+  margin: 0;
+}
+.app .kpis {
+  gap: 0;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: white;
+}
+.app .kpis a {
+  border: 0;
+  border-radius: 0;
+  padding: 11px 15px;
+}
+.app .kpis a + a {
+  border-inline-start: 1px solid var(--edge);
+}
+.app .kpis strong {
+  margin-top: 3px;
+  font-size: 26px;
+}
+.app .scroll {
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  margin-top: 9px;
+  background: white;
+}
+.app th {
+  background: #e7edf6;
+  text-transform: none;
+}
+.app th,
+.app td {
+  padding: 7px 12px;
+}
+.app .event-register td:nth-child(2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app .event-register small {
+  display: block;
+}
+.app .mobile-event-type {
+  display: none;
+}
+.app .register-filters > input {
+  order: -1;
+  flex: 1 1 250px;
+  width: auto;
+}
+.app .detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.app .detail-deliveries {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.app .detail-heading .row {
+  margin-top: 8px;
+}
+.app .detail-grid pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app .detail-grid section {
+  min-width: 0;
+}
+
+@media (max-width: 1160px) {
+  .app .topbar {
+    flex-wrap: wrap;
+  }
+  .app .hamburger {
+    display: inline-flex;
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    border-radius: 4px;
+  }
+  .app .topbar nav {
+    order: 1;
+    flex: 0 0 100%;
+    display: none;
+    flex-wrap: wrap;
+  }
+  .app .topbar nav.expanded {
+    display: flex;
+  }
+
+  .app .topbar nav a {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 700px) {
+  .app .topbar {
+    gap: 6px;
+  }
+  .app .topbar .logout span {
+    display: none;
+  }
+  .app .account-link {
+    overflow: hidden;
+    max-width: 64px;
+    text-overflow: ellipsis;
+  }
+  .app .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .kpis a:nth-child(3) {
+    border-inline-start: 0;
+  }
+  .app .kpis a:nth-child(n + 3) {
+    border-top: 1px solid var(--edge);
+  }
+  .app
+    .event-register
+    :is(th, td):is(:nth-child(2), :nth-child(4), :nth-child(5)) {
+    display: none;
+  }
+  .app .event-register table {
+    white-space: normal;
+  }
+  .app .event-register :is(th, td) {
+    padding-inline: 7px;
+  }
+  .app .desktop-event-type {
+    display: none;
+  }
+  .app .mobile-event-type {
+    display: inline;
+  }
+}
+
+.app .integration-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.app .integration-facts dt {
+  color: #545b72;
+  font-size: 13px;
+}
+.app .integration-facts dd {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.app .simulation-history {
+  margin-top: 5px;
+}
+@media (max-width: 700px) {
+  .app .integration-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.app .event-mobile-facts {
+  display: none;
+}
+@media (max-width: 700px) {
+  .app .event-mobile-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 15px;
+    margin-top: 8px;
+  }
+  .app .event-mobile-facts dt {
+    color: #545b72;
+    font-size: 12px;
+  }
+  .app .event-mobile-facts dd {
+    font-weight: 650;
+  }
+}
+
+.app .topbar nav a {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 8px clamp(6px, 0.65vw, 12px);
+  border-radius: 4px;
+  background: transparent;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.app .kpis a:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+  background: #f7fbff;
+}
+.kpis a:hover strong {
+  text-decoration: underline;
+}
+.app .topbar nav a:hover,
+.app .topbar nav a.active {
+  background: #e0edff;
+  color: #0c4597;
+}
+main:has(.guide[data-step="0"]) .kpis a,
+main:has(.guide[data-step="1"]) .stats [data-stat="Completed"],
+main:has(.guide[data-step="2"]) .stats [data-stat="Duplicates"],
+main:has(.guide[data-step="3"]) #event-filter,
+main:has(.guide[data-step="4"]) tbody tr {
+  background: #ebf4ff;
+  border-color: var(--accent);
+}
+.app .charts > section {
+  overflow: hidden;
 }

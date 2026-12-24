@@ -35,9 +35,9 @@ for (const width of [1440, 390]) {
         page.getByRole("heading", { name: "Resumen" }),
       ).toBeVisible();
       await page.getByLabel("Idioma").selectOption("en");
-      await page.getByLabel("Toggle navigation").click();
-      await expect(page.locator("aside nav span").first()).toBeHidden();
-      await page.getByLabel("Toggle navigation").click();
+      await expect(
+        page.getByRole("navigation").getByRole("link", { name: "Events" }),
+      ).toBeVisible();
       await page.getByRole("link", { name: /Events received/ }).click();
       await expect(page.getByText(/1440 min/)).toBeVisible();
       await page.getByRole("link", { name: "Overview" }).click();
@@ -66,7 +66,10 @@ for (const width of [1440, 390]) {
     ).toBeVisible({
       timeout: 12000,
     });
-    await page.getByRole("link", { name: /evt-/ }).first().click();
+    await page
+      .getByRole("link", { name: width === 390 ? /Invoice request/ : /evt-/ })
+      .first()
+      .click();
     await expect(page.getByText("Delivery attempts")).toBeVisible();
     if (width === 1440) {
       await page.reload();
@@ -96,8 +99,18 @@ for (const width of [1440, 390]) {
         }
       }
     }
-    if (width < 600) await page.getByLabel("Toggle navigation").click();
-    await page.getByText("Logout").click();
+    if (width < 600) {
+      const menu = page.getByLabel("Toggle navigation");
+      await expect(menu).toHaveAttribute("aria-expanded", "false");
+      await menu.press("Enter");
+      await expect(
+        page.getByRole("navigation").getByRole("link", { name: "Events" }),
+      ).toBeVisible();
+      await menu.press("Escape");
+      await expect(menu).toHaveAttribute("aria-expanded", "false");
+      await expect(menu).toBeFocused();
+    }
+    await page.getByRole("button", { name: "Logout" }).click();
     await expect(page.getByText("Sign in")).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
     await page.goto(new URL("/settings", page.url()).href);

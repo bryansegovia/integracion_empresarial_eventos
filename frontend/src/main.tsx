@@ -1,7 +1,7 @@
 import { translate as tLabel } from "./language";
 import { Language, tr, types, TypeOptions, spanish } from "./language";
 import mark from "./art/wordmark.webp";
-import { Ring, Trend, default as Graph } from "./Graph";
+import { Ring, default as Graph } from "./Graph";
 import { Login, Timer, Guide } from "./Access";
 import Integrations from "./Integrations";
 import { useState, useEffect, useSyncExternalStore } from "react";
@@ -21,19 +21,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { HubConnectionBuilder, HttpTransportType } from "@microsoft/signalr";
-import {
-  Bars,
-  Home,
-  Layers,
-  Link as Connect,
-  Inbox,
-  Archive,
-  Flask,
-  ClipboardList,
-  Cog,
-  Play,
-  ArrowRightToBracket,
-} from "flowbite-react-icons/outline";
+import { Bars, Play, ArrowRightToBracket } from "flowbite-react-icons/outline";
 
 import {
   cache,
@@ -50,14 +38,14 @@ import "@fontsource-variable/inter";
 import "./style.css";
 
 const nav = [
-  ["Overview", "/", Home],
-  ["Events", "/events", Layers],
-  ["Integrations", "/integrations", Connect],
-  ["Queues", "/queues", Inbox],
-  ["Dead Letter", "/dead-letter", Archive],
-  ["Sandbox", "/sandbox", Flask],
-  ["Audit Logs", "/audit-logs", ClipboardList],
-  ["Settings", "/settings", Cog],
+  ["Overview", "/"],
+  ["Events", "/events"],
+  ["Integrations", "/integrations"],
+  ["Queues", "/queues"],
+  ["Dead Letter", "/dead-letter"],
+  ["Sandbox", "/sandbox"],
+  ["Audit Logs", "/audit-logs"],
+  ["Settings", "/settings"],
 ] as const;
 const time = (value: string) =>
   new Date(value).toLocaleString(spanish ? "es-EC" : "en-GB", {
@@ -80,18 +68,22 @@ function Table({
   rows,
   head,
   ids,
+  events = false,
 }: {
   rows: React.ReactNode[][];
   head: string[];
   ids: string[];
+  events?: boolean;
 }) {
   return rows.length ? (
-    <div className="scroll">
+    <div className={events ? "scroll event-register" : "scroll"}>
       <table>
         <thead>
           <tr>
             {head.map((x) => (
-              <th key={x}>{tLabel(x)}</th>
+              <th key={x} scope="col">
+                {tLabel(x)}
+              </th>
             ))}
           </tr>
         </thead>
@@ -118,37 +110,40 @@ function badge(state: string) {
   );
 }
 function EventTable({ items }: { items: Item[] }) {
+  const location = useLocation();
   return (
     <Table
+      events
       head={[
-        "Event ID",
         "Event type",
-        "Source",
-        "Priority",
+        "Event ID",
         "Status",
+        "Priority",
+        "Source",
         "Received",
       ]}
       ids={items.map((e) => e.id)}
-      rows={items.map((e) => [
-        <Link
-          key={e.id}
-          className="mono"
-          title={e.eventId}
-          to={`/events/${e.id}`}
-        >
-          {e.eventId.length > 22
-            ? `${e.eventId.slice(0, 12)}…${e.eventId.slice(-6)}`
-            : e.eventId}
-        </Link>,
-        <div key={e.id}>
-          <b>{types()[e.eventType]}</b>
-          <small>{e.eventType}</small>
-        </div>,
-        e.source,
-        tLabel(e.priority),
-        badge(e.state),
-        time(e.created),
-      ])}
+      rows={items.map((e) => {
+        const to = `/events/${e.id}`;
+        const state = { from: location.pathname + location.search };
+        const label = types()[e.eventType] ?? e.eventType;
+        return [
+          <div key={e.id}>
+            <b className="desktop-event-type">{label}</b>
+            <Link className="mobile-event-type" to={to} state={state}>
+              {label}
+            </Link>
+            <small>{e.eventType}</small>
+          </div>,
+          <Link key={e.id} className="mono" to={to} state={state}>
+            {e.eventId}
+          </Link>,
+          badge(e.state),
+          tLabel(e.priority),
+          e.source,
+          time(e.created),
+        ];
+      })}
     />
   );
 }
@@ -208,16 +203,12 @@ function Overview({ minutes }: { minutes: number }) {
             "DeadLetter",
             tLabel("Review failed deliveries"),
           ],
-        ].map(([label, count, filter, hint], index) => (
+        ].map(([label, count, filter, hint]) => (
           <Link
             key={label}
             to={`${filter === "DeadLetter" ? "/dead-letter" : "/events"}?minutes=${minutes}&state=${filter}`}
           >
             <b>{tLabel(String(label))}</b>
-            <Trend
-              points={d.points}
-              metric={["count", "completed", "active", "failed"][index]}
-            />
             <strong>{count.toLocaleString(spanish ? "es-EC" : "en-US")}</strong>
             <small>{tLabel(String(hint))}</small>
           </Link>
@@ -317,7 +308,7 @@ function Events({ dead = false }) {
   );
   return (
     <section>
-      <div className="filters">
+      <div className="filters register-filters">
         {(state || minutes) && (
           <Link
             to={dead ? "/dead-letter" : "/events"}
@@ -434,6 +425,8 @@ async function change(
 }
 function Detail() {
   const { id } = useParams();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/events";
   const { data: d, isError } = useData<{
     item: Item;
     body: unknown;
@@ -454,7 +447,12 @@ function Detail() {
   if (!d) return <Status error={isError} />;
   return (
     <>
-      <section>
+      <div className="detail-heading">
+        <Link to={from}>
+          {from.startsWith("/dead-letter")
+            ? tr("Back to failed deliveries", "Volver a entregas fallidas")
+            : tr("Back to events", "Volver a eventos")}
+        </Link>
         <div className="row">
           <div>
             <h2>{types()[d.item.eventType] ?? d.item.eventType}</h2>
@@ -462,16 +460,20 @@ function Detail() {
           </div>
           {badge(d.item.state)}
         </div>
-        <Table
-          head={["Destination", "Status", "Attempts", "Replay"]}
-          ids={d.jobs.map((j) => j.service)}
-          rows={d.jobs.map((j) => [
-            j.service,
-            badge(j.state),
-            j.tries,
-            j.generation,
-          ])}
-        />
+        <dl className="event-mobile-facts">
+          <div>
+            <dt>{tLabel("Priority")}</dt>
+            <dd>{tLabel(d.item.priority)}</dd>
+          </div>
+          <div>
+            <dt>{tLabel("Source")}</dt>
+            <dd>{d.item.source}</dd>
+          </div>
+          <div>
+            <dt>{tLabel("Received")}</dt>
+            <dd>{time(d.item.created)}</dd>
+          </div>
+        </dl>
         {canWrite() && d.jobs.some((j) => j.state === "DeadLetter") && (
           <button
             type="button"
@@ -490,25 +492,42 @@ function Detail() {
             {tLabel("Reprocess")}
           </button>
         )}
-      </section>
-      <section>
-        <h2>{tLabel("Delivery attempts")}</h2>
-        <Table
-          head={["Time", "Destination", "HTTP", "Duration", "Replay"]}
-          ids={d.attempts.map((a) => a.at + a.service)}
-          rows={d.attempts.map((a) => [
-            time(a.at),
-            a.service,
-            a.code,
-            `${a.ms} ms`,
-            a.generation,
-          ])}
-        />
-      </section>
-      <section>
-        <h2>{tLabel("Event payload")}</h2>
-        <pre>{JSON.stringify(d.body, null, 2)}</pre>
-      </section>
+      </div>
+      <div className="detail-grid">
+        <div className="detail-deliveries">
+          <section>
+            <h2>{tr("Destinations", "Destinos")}</h2>{" "}
+            <Table
+              head={["Destination", "Status", "Attempts", "Replay"]}
+              ids={d.jobs.map((j) => j.service)}
+              rows={d.jobs.map((j) => [
+                j.service,
+                badge(j.state),
+                j.tries,
+                j.generation,
+              ])}
+            />
+          </section>
+          <section>
+            <h2>{tLabel("Delivery attempts")}</h2>
+            <Table
+              head={["Time", "Destination", "HTTP", "Duration", "Replay"]}
+              ids={d.attempts.map((a) => a.at + a.service)}
+              rows={d.attempts.map((a) => [
+                time(a.at),
+                a.service,
+                a.code,
+                `${a.ms} ms`,
+                a.generation,
+              ])}
+            />
+          </section>
+        </div>
+        <section>
+          <h2>{tLabel("Event payload")}</h2>
+          <pre>{JSON.stringify(d.body, null, 2)}</pre>
+        </section>
+      </div>
     </>
   );
 }
@@ -677,7 +696,7 @@ function Sandbox() {
         </section>
       )}
       {id && <Results id={id} />}
-      <section>
+      <section className="simulation-history">
         <h2>{tLabel("Simulation history")}</h2>
         {runs.data ? (
           <Table
@@ -733,7 +752,17 @@ function Resources({ path }: { path: string }) {
 function Panel({ user }: { user: Session }) {
   const { pathname } = useLocation();
   const [minutes, set] = useState(1440);
-  const [collapsed, toggle] = useState(false);
+  const [expanded, toggle] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    function close(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      toggle(false);
+      document.querySelector<HTMLButtonElement>(".topbar .hamburger")?.focus();
+    }
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [expanded]);
   const title = pathname.startsWith("/events/")
     ? "Event detail"
     : nav.find(
@@ -768,48 +797,44 @@ function Panel({ user }: { user: Session }) {
     };
   }, [user.token]);
   return (
-    <div className={`app ${collapsed ? "toggle" : ""}`}>
+    <div className="app">
       <div className="topbar">
-        {" "}
         <button
           type="button"
           className="hamburger"
-          aria-expanded={innerWidth <= 760 ? collapsed : !collapsed}
+          aria-expanded={expanded}
           aria-label={tLabel("Toggle navigation")}
           aria-controls="navigation"
-          onClick={() => toggle(!collapsed)}
+          onClick={() => toggle(!expanded)}
         >
-          <Bars />
+          <Bars aria-hidden="true" />
         </button>
         <img src={mark} className="brandLogo" alt="NeivoFlow" />
-        <span>{tLabel("Operations console")}</span>
-        <Language />
-        <Link to="/settings">{user.username}</Link>
-      </div>
-      <aside id="navigation">
-        <nav>
-          {nav.map(([name, url, Icon]) => (
+        <nav
+          id="navigation"
+          className={expanded ? "expanded" : ""}
+          aria-label={tr("Main navigation", "Navegación principal")}
+        >
+          {nav.map(([name, url]) => (
             <NavLink
               key={url}
               end={url === "/"}
-              aria-label={tLabel(name)}
-              title={tLabel(name)}
               to={url}
-              onClick={() => {
-                if (innerWidth <= 760) toggle(false);
-              }}
+              onClick={() => toggle(false)}
             >
-              <Icon />
-              <span>{tLabel(name)}</span>
+              {tLabel(name)}
             </NavLink>
           ))}
         </nav>
-        {user.expires && <Timer expires={user.expires} />}
+        <Language />
+        <Link className="account-link" to="/settings">
+          {user.username}
+        </Link>
         <button
           type="button"
-          title={tLabel("Logout")}
           aria-label={tLabel("Logout")}
-          className="danger"
+          title={tLabel("Logout")}
+          className="danger logout"
           onClick={async () => {
             try {
               await request("auth/logout", {});
@@ -818,13 +843,14 @@ function Panel({ user }: { user: Session }) {
             }
           }}
         >
-          <ArrowRightToBracket />
+          <ArrowRightToBracket aria-hidden="true" />
           <span>{tLabel("Logout")}</span>
         </button>
-      </aside>
+      </div>
       <main>
         <header>
           <h1>{tLabel(title ?? "Not found")}</h1>
+          {user.expires && <Timer expires={user.expires} />}
           {pathname === "/" && (
             <select
               aria-label={tr("Period", "Periodo")}

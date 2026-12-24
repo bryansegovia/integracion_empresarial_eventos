@@ -175,18 +175,31 @@ export default function Integrations() {
         )}
       </div>
       {data.map((item) => (
-        <section key={item.id}>
+        <section key={item.id} className="integration-destination">
           <div className="row">
             <h2>{item.id}</h2>
             <span className={item.enabled ? "badge Enabled" : "badge"}>
               {item.enabled ? tLabel("Enabled") : tLabel("Paused")}
             </span>
           </div>
-          <small>
-            {item.target}, {tLabel("Timeout (ms)")} {item.timeoutMs},
-            {item.completed} {tLabel("Completed")}, {item.failed}{" "}
-            {tLabel("Dead letter")}
-          </small>
+          <dl className="integration-facts">
+            <div>
+              <dt>{tLabel("Service")}</dt>
+              <dd>{item.target}</dd>
+            </div>
+            <div>
+              <dt>{tLabel("Timeout (ms)")}</dt>
+              <dd>{item.timeoutMs}</dd>
+            </div>
+            <div>
+              <dt>{tLabel("Completed")}</dt>
+              <dd>{item.completed}</dd>
+            </div>
+            <div>
+              <dt>{tLabel("Dead letter")}</dt>
+              <dd>{item.failed}</dd>
+            </div>
+          </dl>
           <div className="flex flex-wrap gap-2 my-4">
             {item.types.map((t) => (
               <code key={t} className="bg-slate-100 p-1 rounded">

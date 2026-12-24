@@ -46,7 +46,7 @@ export default function Graph({ points }: { points: Metrics["points"] }) {
           />
           <Line
             dataKey="completed"
-            name={tr("Of those, completed", "De ellos, completados")}
+            name={tr("Completed", "Completados")}
             stroke="#2885cf"
             strokeDasharray="6 3"
             strokeWidth={2}
@@ -83,32 +83,6 @@ export function Ring({
         />
       </PieChart>
       <strong>{total.toLocaleString()}</strong>
-    </div>
-  );
-}
-export function Trend({
-  points,
-  metric,
-}: {
-  points: Metrics["points"];
-  metric: string;
-}) {
-  return (
-    <div className="trend" aria-hidden="true">
-      <LineChart
-        accessibilityLayer={false}
-        width={86}
-        height={34}
-        data={points}
-      >
-        <Line
-          dataKey={metric}
-          stroke="#1263bf"
-          strokeWidth={2}
-          dot={false}
-          isAnimationActive={false}
-        />
-      </LineChart>
     </div>
   );
 }
